@@ -1,0 +1,455 @@
+
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORANGEX RUN</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #101010;
+    color: #ff7900;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+h1 {
+    margin-top: 25px;
+    font-size: 38px;
+    color: #ff7900;
+    text-shadow: 0 0 15px #ff7900;
+}
+
+#game {
+    width: 92%;
+    max-width: 850px;
+    height: 330px;
+    margin: 25px auto;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(#202020, #111);
+    border: 3px solid #ff7900;
+    border-radius: 12px;
+}
+
+#score {
+    position: absolute;
+    top: 12px;
+    right: 15px;
+    font-size: 18px;
+    z-index: 5;
+}
+
+#best {
+    position: absolute;
+    top: 38px;
+    right: 15px;
+    font-size: 15px;
+    z-index: 5;
+}
+
+#speed {
+    position: absolute;
+    top: 12px;
+    left: 15px;
+    font-size: 16px;
+    z-index: 5;
+}
+
+#ground {
+    position: absolute;
+    bottom: 35px;
+    width: 100%;
+    height: 4px;
+    background: #ff7900;
+    box-shadow: 0 0 10px #ff7900;
+}
+
+#player {
+    position: absolute;
+    width: 38px;
+    height: 58px;
+    left: 75px;
+    bottom: 39px;
+    z-index: 3;
+}
+
+.head {
+    position: absolute;
+    width: 28px;
+    height: 23px;
+    background: #ff7900;
+    left: 5px;
+    top: 0;
+    border: 2px solid #fff;
+    border-radius: 4px;
+}
+
+.eye {
+    position: absolute;
+    background: #111;
+    width: 4px;
+    height: 5px;
+    top: 7px;
+    left: 7px;
+}
+
+.eye.two {
+    left: 17px;
+}
+
+.body {
+    position: absolute;
+    width: 30px;
+    height: 24px;
+    background: #ff7900;
+    left: 4px;
+    top: 25px;
+    border: 2px solid #fff;
+    border-radius: 3px;
+}
+
+.leg {
+    position: absolute;
+    width: 10px;
+    height: 12px;
+    background: #ff7900;
+    top: 47px;
+    left: 7px;
+}
+
+.leg.two {
+    left: 21px;
+}
+
+.obstacle {
+    position: absolute;
+    bottom: 39px;
+    width: 22px;
+    height: 42px;
+    background: #ff7900;
+    border-radius: 5px 5px 2px 2px;
+    box-shadow: 0 0 8px #ff7900;
+}
+
+.obstacle::before {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 22px;
+    background: #ff7900;
+    left: -9px;
+    top: 12px;
+    border-radius: 5px;
+}
+
+.obstacle::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 20px;
+    background: #ff7900;
+    right: -9px;
+    top: 5px;
+    border-radius: 5px;
+}
+
+.bird {
+    position: absolute;
+    width: 40px;
+    height: 25px;
+    bottom: 110px;
+    background: #ff7900;
+    border-radius: 50%;
+}
+
+.bird::before {
+    content: "";
+    position: absolute;
+    width: 24px;
+    height: 9px;
+    background: #fff;
+    left: 5px;
+    top: -5px;
+    transform: rotate(-25deg);
+}
+
+.bird::after {
+    content: "";
+    position: absolute;
+    right: -8px;
+    top: 6px;
+    border-left: 12px solid #ff7900;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+}
+
+#message {
+    position: absolute;
+    width: 100%;
+    top: 115px;
+    font-size: 27px;
+    font-weight: bold;
+    display: none;
+    color: #ff7900;
+    z-index: 10;
+    text-shadow: 0 0 10px #ff7900;
+}
+
+button {
+    border: none;
+    background: #ff7900;
+    color: #111;
+    font-size: 19px;
+    font-weight: bold;
+    padding: 13px 30px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:active {
+    transform: scale(.95);
+}
+
+p {
+    color: #aaa;
+}
+</style>
+</head>
+
+<body>
+
+<h1>ORANGEX RUN</h1>
+<p>بپر، جاخالی بده و رکوردت رو بشکن!</p>
+
+<div id="game">
+
+    <div id="score">امتیاز: 0</div>
+    <div id="best">رکورد: 0</div>
+    <div id="speed">سرعت: 5</div>
+
+    <div id="player">
+        <div class="head">
+            <div class="eye"></div>
+            <div class="eye two"></div>
+        </div>
+        <div class="body"></div>
+        <div class="leg"></div>
+        <div class="leg two"></div>
+    </div>
+
+    <div id="ground"></div>
+    <div id="message">GAME OVER</div>
+
+</div>
+
+<button id="startBtn">شروع بازی</button>
+<p>Space یا لمس صفحه = پرش</p>
+
+<script>
+const game = document.getElementById("game");
+const player = document.getElementById("player");
+const scoreText = document.getElementById("score");
+const bestText = document.getElementById("best");
+const speedText = document.getElementById("speed");
+const message = document.getElementById("message");
+const startBtn = document.getElementById("startBtn");
+
+let score = 0;
+let best = Number(localStorage.getItem("orangexBest")) || 0;
+let speed = 5;
+let playerY = 0;
+let velocity = 0;
+let jumping = false;
+let running = false;
+let obstacles = [];
+let lastTime = 0;
+let spawnTimer = 0;
+let animationId = 0;
+
+bestText.textContent = "رکورد: " + best;
+
+function jump() {
+    if (!running) return;
+
+    if (!jumping) {
+        velocity = 13;
+        jumping = true;
+    }
+}
+
+function createGroup() {
+    let count = Math.random() < 0.5 ? 2 : 3;
+    let x = game.clientWidth + 20;
+
+    for (let i = 0; i < count; i++) {
+        let obstacle = document.createElement("div");
+        obstacle.className = "obstacle";
+        obstacle.style.left = (x + i * 43) + "px";
+        game.appendChild(obstacle);
+
+        obstacles.push({
+            element: obstacle,
+            x: x + i * 43,
+            width: 22,
+            height: 42,
+            type: "ground"
+        });
+    }
+}
+
+function createBird() {
+    let bird = document.createElement("div");
+    bird.className = "bird";
+
+    let y = Math.random() < 0.5 ? 105 : 150;
+    bird.style.bottom = y + "px";
+    bird.style.left = game.clientWidth + "px";
+
+    game.appendChild(bird);
+
+    obstacles.push({
+        element: bird,
+        x: game.clientWidth,
+        width: 40,
+        height: 25,
+        bottom: y,
+        type: "bird"
+    });
+}
+
+function hit(a, b) {
+    return (
+        a.left < b.right - 5 &&
+        a.right > b.left + 5 &&
+        a.top < b.bottom - 5 &&
+        a.bottom > b.top + 5
+    );
+}
+
+function gameOver() {
+    running = false;
+    message.style.display = "block";
+    startBtn.textContent = "دوباره بازی کن";
+
+    if (score > best) {
+        best = score;
+        localStorage.setItem("orangexBest", best);
+        bestText.textContent = "رکورد: " + best;
+    }
+
+    cancelAnimationFrame(animationId);
+}
+
+function update(time) {
+    if (!running) return;
+
+    let delta = Math.min((time - lastTime) / 16.67, 2);
+    lastTime = time;
+
+    score += delta * 0.15;
+
+    let points = Math.floor(score);
+    speed = Math.min(5 + Math.floor(points / 100), 30);
+
+    scoreText.textContent = "امتیاز: " + points;
+    speedText.textContent = "سرعت: " + speed;
+
+    // حرکت پرش
+    if (jumping) {
+        playerY += velocity * delta;
+        velocity -= 0.65 * delta;
+
+        if (playerY <= 0) {
+            playerY = 0;
+            velocity = 0;
+            jumping = false;
+        }
+    }
+
+    player.style.bottom = (39 + playerY) + "px";
+
+    // ساخت موانع
+    spawnTimer -= delta;
+
+    if (spawnTimer <= 0) {
+        if (Math.random() < 0.25) {
+            createBird();
+        } else {
+            createGroup();
+        }
+
+        spawnTimer = Math.max(38, 90 - speed * 1.5);
+    }
+
+    // حرکت موانع
+    let playerRect = player.getBoundingClientRect();
+
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+        let obj = obstacles[i];
+
+        obj.x -= speed * delta;
+        obj.element.style.left = obj.x + "px";
+
+        let rect = obj.element.getBoundingClientRect();
+
+        if (hit(playerRect, rect)) {
+            gameOver();
+            return;
+        }
+
+        if (obj.x < -60) {
+            obj.element.remove();
+            obstacles.splice(i, 1);
+        }
+    }
+
+    animationId = requestAnimationFrame(update);
+}
+
+function startGame() {
+    cancelAnimationFrame(animationId);
+
+    obstacles.forEach(o => o.element.remove());
+    obstacles = [];
+
+    score = 0;
+    speed = 5;
+    playerY = 0;
+    velocity = 0;
+    jumping = false;
+    spawnTimer = 50;
+    lastTime = performance.now();
+
+    player.style.bottom = "39px";
+    scoreText.textContent = "امتیاز: 0";
+    speedText.textContent = "سرعت: 5";
+    message.style.display = "none";
+
+    running = true;
+    startBtn.textContent = "در حال بازی...";
+    animationId = requestAnimationFrame(update);
+}
+
+startBtn.addEventListener("click", startGame);
+
+document.addEventListener("keydown", function(e) {
+    if (e.code === "Space" || e.code === "ArrowUp") {
+        e.preventDefault();
+        jump();
+    }
+});
+
+game.addEventListener("pointerdown", function(e) {
+    if (e.target !== startBtn) jump();
+});
+</script>
+
+</body>
+</html>
